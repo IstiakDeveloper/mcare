@@ -119,12 +119,16 @@ export default function HealthCampsIndex({ camps }: Props) {
                                         camp.branch?.name ??
                                         '—',
                                 );
-                                const patients = camp.service_data?.patients_served;
+                                const patients = Number(camp.service_data?.patients_served ?? 0);
+                                const isDraft = camp.status === 'draft';
+                                const targetUrl = isDraft
+                                    ? `/health-camps/${camp.id}/edit`
+                                    : `/health-camps/${camp.id}`;
 
                                 return (
                                     <Link
                                         key={camp.id}
-                                        href={`/health-camps/${camp.id}`}
+                                        href={targetUrl}
                                         className="flex flex-col gap-2.5 rounded-2xl border border-border/80 bg-card p-4 shadow-2xs transition-all active:bg-accent/50"
                                     >
                                         <div className="flex items-start justify-between gap-2">
@@ -142,14 +146,23 @@ export default function HealthCampsIndex({ camps }: Props) {
                                                     </p>
                                                 </div>
                                             </div>
-                                            {patients ? (
+                                            <div className="flex flex-col items-end gap-1">
                                                 <Badge
                                                     variant="secondary"
-                                                    className="text-[10px] bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                                    className={`text-[10px] ${
+                                                        isDraft
+                                                            ? 'bg-amber-500/20 text-amber-800 dark:text-amber-200'
+                                                            : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                                    }`}
                                                 >
-                                                    {patients} served
+                                                    {isDraft ? 'Ongoing Draft' : 'Submitted'}
                                                 </Badge>
-                                            ) : null}
+                                                {patients > 0 ? (
+                                                    <span className="text-[10px] text-muted-foreground">
+                                                        {patients} served
+                                                    </span>
+                                                ) : null}
+                                            </div>
                                         </div>
 
                                         <div className="flex items-center justify-between pt-2 border-t text-xs text-muted-foreground">
@@ -158,7 +171,7 @@ export default function HealthCampsIndex({ camps }: Props) {
                                                 {location}
                                             </span>
                                             <span className="text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-0.5">
-                                                View Details <ArrowRight className="size-3" />
+                                                {isDraft ? 'Resume Entry' : 'View Details'} <ArrowRight className="size-3" />
                                             </span>
                                         </div>
                                     </Link>
@@ -202,8 +215,13 @@ export default function HealthCampsIndex({ camps }: Props) {
                                                 camp.branch?.name ??
                                                 '—',
                                         );
-                                        const patients =
-                                            camp.service_data?.patients_served;
+                                        const patients = Number(
+                                            camp.service_data?.patients_served ?? 0,
+                                        );
+                                        const isDraft = camp.status === 'draft';
+                                        const targetUrl = isDraft
+                                            ? `/health-camps/${camp.id}/edit`
+                                            : `/health-camps/${camp.id}`;
 
                                         return (
                                             <tr
@@ -219,11 +237,21 @@ export default function HealthCampsIndex({ camps }: Props) {
                                                             <Tent className="size-3.5" />
                                                         </div>
                                                         <Link
-                                                            href={`/health-camps/${camp.id}`}
+                                                            href={targetUrl}
                                                             className="font-bold text-foreground hover:text-amber-600 hover:underline"
                                                         >
                                                             {campName}
                                                         </Link>
+                                                        <Badge
+                                                            variant="secondary"
+                                                            className={`text-[10px] ${
+                                                                isDraft
+                                                                    ? 'bg-amber-500/20 text-amber-800 dark:text-amber-200'
+                                                                    : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                                            }`}
+                                                        >
+                                                            {isDraft ? 'Ongoing Draft' : 'Submitted'}
+                                                        </Badge>
                                                     </div>
                                                 </td>
                                                 <td className="px-5 py-3.5 text-muted-foreground">
@@ -233,7 +261,7 @@ export default function HealthCampsIndex({ camps }: Props) {
                                                     </span>
                                                 </td>
                                                 <td className="px-5 py-3.5">
-                                                    {patients ? (
+                                                    {patients > 0 ? (
                                                         <Badge
                                                             variant="secondary"
                                                             className="bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px]"
@@ -259,9 +287,9 @@ export default function HealthCampsIndex({ camps }: Props) {
                                                         asChild
                                                         className="h-8 rounded-lg text-xs"
                                                     >
-                                                        <Link href={`/health-camps/${camp.id}`}>
+                                                        <Link href={targetUrl}>
                                                             <Eye className="size-3.5 mr-1" />
-                                                            View
+                                                            {isDraft ? 'Resume' : 'View'}
                                                         </Link>
                                                     </Button>
                                                 </td>

@@ -471,6 +471,7 @@ const REPORT_TITLES: Record<string, string> = {
     illness: 'Illness & Disease Report',
     referral: 'Referral Report',
     followup: 'Follow-up Report',
+    health_camps: 'Health Camps Report (স্বাস্থ্য ক্যাম্প রিপোর্ট)',
 };
 
 export default function ReportsIndex({
@@ -834,6 +835,24 @@ export default function ReportsIndex({
                     row.treatment,
                     row.employee_name,
                     row.branch_name,
+                ]);
+            });
+        } else if (activeTab === 'health_camps') {
+            filename = `MCare_Health_Camps_${startDate}_to_${endDate}.csv`;
+            rows.push(['Date', 'Branch', 'Camp Name', 'Location', 'Patients Served', 'Members', 'Disabled', 'Card Updated', 'Fee Collected (BDT)', 'Officer']);
+            healthCamps.forEach((camp) => {
+                const sd = (camp.service_data || {}) as Record<string, unknown>;
+                rows.push([
+                    camp.activity_date,
+                    camp.branch?.name || '-',
+                    String(sd.camp_name || 'Health Camp'),
+                    String(sd.location || '-'),
+                    String(sd.patients_served ?? 0),
+                    String(sd.member_count ?? 0),
+                    String(sd.disability_count ?? 0),
+                    String(sd.card_updated_count ?? 0),
+                    String(sd.total_fee_collected ?? 0),
+                    camp.entered_by?.name || '-',
                 ]);
             });
         }
@@ -1953,6 +1972,65 @@ export default function ReportsIndex({
                                     </tbody>
                                 </table>
                             </div>
+                        </div>
+                    )}
+
+                    {activeTab === 'health_camps' && (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs print:text-[8.5pt]">
+                                <thead className="border-b bg-muted/40 text-[11px] font-bold text-muted-foreground print:bg-gray-100 print:text-black">
+                                    <tr>
+                                        <th className="px-3 py-2.5">#</th>
+                                        <th className="px-3 py-2.5">Date</th>
+                                        <th className="px-3 py-2.5">Branch</th>
+                                        <th className="px-3 py-2.5">Camp Name</th>
+                                        <th className="px-3 py-2.5">Location</th>
+                                        <th className="px-3 py-2.5">Patients</th>
+                                        <th className="px-3 py-2.5">Members</th>
+                                        <th className="px-3 py-2.5">Disabled</th>
+                                        <th className="px-3 py-2.5">Card Updated</th>
+                                        <th className="px-3 py-2.5">Fee (৳)</th>
+                                        <th className="px-3 py-2.5">Officer</th>
+                                        <th className="px-3 py-2.5 screen-only text-right">Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border/60 print:divide-black/20">
+                                    {healthCamps.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={12} className="px-4 py-8 text-center text-muted-foreground">
+                                                No submitted health camps found for the selected filter.
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        healthCamps.map((camp, idx) => {
+                                            const sd = (camp.service_data || {}) as Record<string, unknown>;
+                                            return (
+                                                <tr key={camp.id} className="hover:bg-muted/20">
+                                                    <td className="px-3 py-2">{idx + 1}</td>
+                                                    <td className="px-3 py-2 whitespace-nowrap">{formatDate(camp.activity_date)}</td>
+                                                    <td className="px-3 py-2 whitespace-nowrap">{camp.branch?.name || '—'}</td>
+                                                    <td className="px-3 py-2 font-semibold">{String(sd.camp_name || 'Health Camp')}</td>
+                                                    <td className="px-3 py-2">{String(sd.location || '—')}</td>
+                                                    <td className="px-3 py-2 font-semibold">{Number(sd.patients_served ?? 0)}</td>
+                                                    <td className="px-3 py-2">{Number(sd.member_count ?? 0)}</td>
+                                                    <td className="px-3 py-2">{Number(sd.disability_count ?? 0)}</td>
+                                                    <td className="px-3 py-2">{Number(sd.card_updated_count ?? 0)}</td>
+                                                    <td className="px-3 py-2 font-semibold">৳{Number(sd.total_fee_collected ?? 0).toLocaleString()}</td>
+                                                    <td className="px-3 py-2 whitespace-nowrap">{camp.entered_by?.name || '—'}</td>
+                                                    <td className="px-3 py-2 screen-only text-right">
+                                                        <Link
+                                                            href={`/health-camps/${camp.id}`}
+                                                            className="text-amber-600 hover:underline font-semibold"
+                                                        >
+                                                            View ছক-১
+                                                        </Link>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    )}
+                                </tbody>
+                            </table>
                         </div>
                     )}
 

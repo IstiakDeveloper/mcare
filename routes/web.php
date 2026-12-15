@@ -58,6 +58,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('health-camps/create', [HealthCampController::class, 'create'])->name('health-camps.create');
     Route::post('health-camps', [HealthCampController::class, 'store'])->name('health-camps.store');
     Route::get('health-camps/{healthCamp}', [HealthCampController::class, 'show'])->name('health-camps.show');
+    Route::get('health-camps/{healthCamp}/edit', [HealthCampController::class, 'edit'])->name('health-camps.edit');
+    Route::put('health-camps/{healthCamp}', [HealthCampController::class, 'update'])->name('health-camps.update');
+    Route::delete('health-camps/{healthCamp}', [HealthCampController::class, 'destroy'])->name('health-camps.destroy');
 
     Route::get('fee-collections', [FeeCollectionController::class, 'index'])->name('fee-collections.index');
     Route::post('fee-collections', [FeeCollectionController::class, 'store'])->name('fee-collections.store');

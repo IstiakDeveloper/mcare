@@ -499,13 +499,15 @@ export default function Dashboard({
                                 </Link>
                             </Button>
                             <Button
-                                onClick={handleSelectHealthCamp}
+                                asChild
                                 variant="outline"
                                 size="sm"
                                 className="rounded-xl text-xs font-semibold h-8 border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
                             >
-                                <Tent className="size-3.5 mr-1" />
-                                + হেলথ ক্যাম্প (Health Camp)
+                                <Link href="/health-camps/create">
+                                    <Tent className="size-3.5 mr-1" />
+                                    + হেলথ ক্যাম্প (Health Camp)
+                                </Link>
                             </Button>
                         </div>
                     </div>
@@ -890,11 +892,13 @@ export default function Dashboard({
 
                                 <div className="flex flex-col gap-2 pt-1">
                                     <Button
-                                        onClick={handleSelectHealthCamp}
+                                        asChild
                                         className="w-full bg-amber-600 hover:bg-amber-700 text-white rounded-2xl text-xs h-10 font-bold shadow-xs"
                                     >
-                                        <Plus className="size-4 mr-1.5" />
-                                        Record Health Camp
+                                        <Link href="/health-camps/create">
+                                            <Plus className="size-4 mr-1.5" />
+                                            Record Health Camp
+                                        </Link>
                                     </Button>
                                     <Button
                                         variant="outline"

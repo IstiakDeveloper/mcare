@@ -112,6 +112,7 @@ class ReportController extends Controller
         // 5. Query Health Camps
         $campQuery = HealthCamp::query()
             ->with(['branch', 'user'])
+            ->where('status', '!=', HealthCamp::STATUS_DRAFT)
             ->whereDate('activity_date', '>=', $startDate)
             ->whereDate('activity_date', '<=', $endDate)
             ->when($selectedBranchId, fn ($q) => $q->where('branch_id', $selectedBranchId))
@@ -889,6 +890,7 @@ class ReportController extends Controller
 
             $data = is_array($camp->service_data) ? $camp->service_data : [];
             $patients = (int) ($data['patients_served'] ?? 0);
+            $campFee = (float) ($data['total_fee_collected'] ?? 0);
 
             $submissions[] = [
                 'date' => $this->reportDate($camp->activity_date),
@@ -896,7 +898,7 @@ class ReportController extends Controller
                 'work_type' => 'Health Camp',
                 'location' => (string) ($data['location'] ?? $camp->branch?->name ?? '—'),
                 'quantity' => $patients > 0 ? $patients.' patients' : '1 camp',
-                'fee' => null,
+                'fee' => $campFee > 0 ? $campFee : null,
                 'description' => $this->reportText($data['camp_name'] ?? $data['services_provided'] ?? $data['notes'] ?? null),
             ];
         }

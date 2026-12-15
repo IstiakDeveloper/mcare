@@ -152,11 +152,12 @@ return [
         'health-camp' => [
             'title' => 'হেলথ ক্যাম্প রিপোর্ট (Health Camp)',
             'requires_samity' => false,
+            'is_camp_repeater' => true,
             'fields' => [
                 ['name' => 'camp_name', 'label' => 'ক্যাম্পের নাম (Camp Name)', 'type' => 'text', 'required' => true],
                 ['name' => 'location', 'label' => 'ক্যাম্পের স্থান / গ্রাম (Camp Location)', 'type' => 'text', 'required' => true],
-                ['name' => 'patients_served', 'label' => 'মোট সেবাগ্রহীতার সংখ্যা (Patients Served)', 'type' => 'number', 'required' => true],
-                ['name' => 'services_provided', 'label' => 'প্রদত্ত সেবাসমূহ (Services Provided)', 'type' => 'textarea', 'required' => true],
+                ['name' => 'patients_served', 'label' => 'মোট সেবাগ্রহীতার সংখ্যা (Patients Served)', 'type' => 'number', 'required' => false],
+                ['name' => 'services_provided', 'label' => 'প্রদত্ত সেবাসমূহ (Services Provided)', 'type' => 'textarea', 'required' => false],
                 ['name' => 'notes', 'label' => 'মন্তব্য (Remarks / Notes)', 'type' => 'textarea', 'required' => false],
             ],
         ],

@@ -133,6 +133,11 @@ export function AppSidebar() {
             icon: ClipboardList,
         },
         {
+            title: 'Health Camps',
+            href: '/health-camps',
+            icon: Tent,
+        },
+        {
             title: 'Reports',
             icon: FileText,
             items: [
@@ -185,6 +190,11 @@ export function AppSidebar() {
                     title: 'Follow-up Report',
                     href: '/reports?report_type=followup',
                     icon: ClipboardList,
+                },
+                {
+                    title: 'Health Camps Report',
+                    href: '/reports?report_type=health_camps',
+                    icon: Tent,
                 },
             ],
         },
@@ -329,6 +339,11 @@ export function AppSidebar() {
                     title: 'Follow-up Report',
                     href: '/reports?report_type=followup',
                     icon: ClipboardList,
+                },
+                {
+                    title: 'Health Camps Report',
+                    href: '/reports?report_type=health_camps',
+                    icon: Tent,
                 },
             ],
         },

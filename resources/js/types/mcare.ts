@@ -53,10 +53,31 @@ export type DailyActivity = {
     user?: { id: number; name: string; email: string; employee_code?: string | null; username?: string | null } | null;
 };
 
+export type HealthCampPatient = {
+    id?: string;
+    patient_name: string;
+    age: string;
+    age_unit: 'বছর' | 'মাস';
+    gender: 'নারী' | 'পুরুষ' | 'অন্যান্য';
+    mobile: string;
+    is_member: 'হ্যাঁ' | 'না';
+    samity_name_code: string;
+    member_no: string;
+    relation: string;
+    is_disabled: 'হ্যাঁ' | 'না';
+    health_problem: string;
+    health_card_updated: 'হ্যাঁ' | 'না';
+    fee_amount: string;
+    fee_waiver_reason: string;
+};
+
 export type HealthCamp = {
     id: number;
+    branch_id?: number;
     activity_date: string;
-    service_data: Record<string, string | number | null> | null;
+    status?: 'draft' | 'submitted';
+    submitted_at?: string | null;
+    service_data: Record<string, unknown> | null;
     branch?: BranchOption | null;
     entered_by?: { id: number; name: string; email: string; employee_code?: string | null; username?: string | null } | null;
 };

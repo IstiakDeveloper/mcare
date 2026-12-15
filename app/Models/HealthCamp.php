@@ -13,18 +13,26 @@ use Illuminate\Support\Carbon;
  * @property int $branch_id
  * @property int $entered_by
  * @property Carbon $activity_date
+ * @property string $status
  * @property array<string, mixed>|null $service_data
+ * @property Carbon|null $submitted_at
  */
 class HealthCamp extends Model
 {
     /** @use HasFactory<HealthCampFactory> */
     use HasFactory;
 
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_SUBMITTED = 'submitted';
+
     protected $fillable = [
         'branch_id',
         'entered_by',
         'activity_date',
+        'status',
         'service_data',
+        'submitted_at',
     ];
 
     /**
@@ -35,7 +43,18 @@ class HealthCamp extends Model
         return [
             'activity_date' => 'date:Y-m-d',
             'service_data' => 'array',
+            'submitted_at' => 'datetime',
         ];
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->status === self::STATUS_DRAFT;
+    }
+
+    public function isSubmitted(): bool
+    {
+        return $this->status !== self::STATUS_DRAFT;
     }
 
     /**

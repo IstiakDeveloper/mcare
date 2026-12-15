@@ -98,11 +98,44 @@ class ActivitySubmissionService
             ]);
         }
 
+        $status = ($input['status'] ?? HealthCamp::STATUS_SUBMITTED) === HealthCamp::STATUS_DRAFT
+            ? HealthCamp::STATUS_DRAFT
+            : HealthCamp::STATUS_SUBMITTED;
+
         return HealthCamp::query()->create([
             'branch_id' => $branchId,
             'entered_by' => $user->id,
             'activity_date' => $input['activity_date'] ?? Carbon::today()->toDateString(),
+            'status' => $status,
             'service_data' => $serviceData,
+            'submitted_at' => $status === HealthCamp::STATUS_SUBMITTED ? now() : null,
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    public function updateHealthCamp(HealthCamp $healthCamp, array $input): HealthCamp
+    {
+        $schema = FormSchema::forHealthCamp();
+        $serviceData = FormSchema::filterPayload(
+            is_array($input['service_data'] ?? null) ? $input['service_data'] : [],
+            $schema,
+        );
+
+        $status = ($input['status'] ?? $healthCamp->status) === HealthCamp::STATUS_DRAFT
+            ? HealthCamp::STATUS_DRAFT
+            : HealthCamp::STATUS_SUBMITTED;
+
+        $healthCamp->update([
+            'activity_date' => $input['activity_date'] ?? $healthCamp->activity_date,
+            'status' => $status,
+            'service_data' => $serviceData,
+            'submitted_at' => $status === HealthCamp::STATUS_SUBMITTED
+                ? ($healthCamp->submitted_at ?? now())
+                : null,
+        ]);
+
+        return $healthCamp->refresh();
     }
 }

@@ -55,7 +55,9 @@ class DashboardController extends Controller
         $todayCampCount = HealthCamp::query()
             ->when(
                 ! $user->isAdmin(),
-                fn ($query) => $query->where('branch_id', $user->branch_id),
+                fn ($query) => $query
+                    ->where('branch_id', $user->branch_id)
+                    ->where('entered_by', $user->id),
             )
             ->whereDate('activity_date', $today)
             ->count();

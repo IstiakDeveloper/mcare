@@ -98,6 +98,10 @@ class FormSchema
             $filtered['patients_served'] = count($validPatients);
             $filtered['male_count'] = count(array_filter($validPatients, fn ($p) => in_array($p['patient_gender'] ?? $p['gender'] ?? '', ['পুরুষ', 'Male', 'male'])));
             $filtered['female_count'] = count(array_filter($validPatients, fn ($p) => in_array($p['patient_gender'] ?? $p['gender'] ?? '', ['নারী', 'মহিলা', 'Female', 'female'])));
+            $filtered['member_count'] = count(array_filter($validPatients, fn ($p) => ($p['is_member'] ?? '') === 'হ্যাঁ'));
+            $filtered['disability_count'] = count(array_filter($validPatients, fn ($p) => ($p['is_disabled'] ?? '') === 'হ্যাঁ'));
+            $filtered['card_updated_count'] = count(array_filter($validPatients, fn ($p) => ($p['health_card_updated'] ?? '') === 'হ্যাঁ'));
+            $filtered['total_fee_collected'] = array_sum(array_map(fn ($p) => (float) ($p['fee_amount'] ?? 0), $validPatients));
         }
 
         if (isset($data['households']) && is_array($data['households'])) {
