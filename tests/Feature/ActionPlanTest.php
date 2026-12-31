@@ -1,13 +1,25 @@
 <?php
 
 use App\Models\ActionPlan;
-use App\Models\ActionPlanItem;
 use App\Models\Role;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-test('employee without signature is redirected to profile when trying to create action plan or access dashboard', function () {
+test('employee account is not locked before 2027-01-01', function () {
+    Carbon::setTestNow('2026-12-31 12:00:00');
+    $employee = officer(['signature_path' => null]);
+
+    $this->actingAs($employee)
+        ->get(route('dashboard'))
+        ->assertOk();
+
+    Carbon::setTestNow();
+});
+
+test('employee without signature is redirected to profile when trying to create action plan or access dashboard on or after 2027-01-01', function () {
+    Carbon::setTestNow('2027-01-01 09:00:00');
     $employee = officer(['signature_path' => null]);
 
     $this->actingAs($employee)
@@ -30,6 +42,8 @@ test('employee without signature is redirected to profile when trying to create 
             ],
         ])
         ->assertRedirect(route('profile.edit').'#profile');
+
+    Carbon::setTestNow();
 });
 
 test('user can upload and delete signature in profile', function () {
@@ -59,7 +73,8 @@ test('user can upload and delete signature in profile', function () {
     Storage::disk('public')->assertMissing($oldPath);
 });
 
-test('employee account is locked until current month action plan is approved', function () {
+test('employee account is locked from 2027-01-01 until current month action plan is approved', function () {
+    Carbon::setTestNow('2027-01-01 09:00:00');
     $employee = officer(['signature_path' => 'signatures/emp.png']);
 
     // No approved plan yet -> locked out of dashboard
@@ -110,6 +125,8 @@ test('employee account is locked until current month action plan is approved', f
     $this->actingAs($employee)
         ->get(route('dashboard'))
         ->assertRedirect(route('action-plans.index'));
+
+    Carbon::setTestNow();
 });
 
 test('admin without signature is redirected to profile when approving or rejecting', function () {

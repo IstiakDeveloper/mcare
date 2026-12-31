@@ -218,7 +218,9 @@ export function AppSidebar() {
           ? 'Approved'
           : user?.current_action_plan_status === 'submitted'
             ? 'Pending'
-            : 'Locked';
+            : user?.action_plan_lock_effective
+              ? 'Locked'
+              : 'Jan 2027';
 
     const workerActionPlanBadgeVariant = !user?.requires_action_plan
         ? undefined
@@ -226,7 +228,9 @@ export function AppSidebar() {
           ? 'success'
           : user?.current_action_plan_status === 'submitted'
             ? 'secondary'
-            : 'destructive';
+            : user?.action_plan_lock_effective
+              ? 'destructive'
+              : 'secondary';
 
     const workerOperationsItems: NavItem[] = [
         {

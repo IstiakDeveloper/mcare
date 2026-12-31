@@ -14,6 +14,7 @@ export type User = {
     has_signature?: boolean;
     signature_url?: string | null;
     requires_action_plan?: boolean;
+    action_plan_lock_effective?: boolean;
     current_action_plan_approved?: boolean;
     current_action_plan_status?: string | null;
     role?: string | null;

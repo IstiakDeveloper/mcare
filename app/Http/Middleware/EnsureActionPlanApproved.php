@@ -18,7 +18,7 @@ class EnsureActionPlanApproved
         /** @var User|null $user */
         $user = $request->user();
 
-        if (! $user || ! $user->requiresActionPlan()) {
+        if (! $user || ! $user->isActionPlanLockEffective()) {
             return $next($request);
         }
 

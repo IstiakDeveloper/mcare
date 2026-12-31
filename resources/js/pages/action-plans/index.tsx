@@ -563,19 +563,33 @@ export default function ActionPlansIndex({
                 ) : (
                     /* EMPLOYEE VIEW */
                     <div className="space-y-4">
-                        {/* Account Lock Notice when current month is not approved */}
+                        {/* Account Lock Notice when effective, or Upcoming Notice before 01/01/2027 */}
                         {user?.requires_action_plan && !user?.current_action_plan_approved && (
-                            <Card className="border-rose-500/40 bg-rose-500/10 rounded-2xl no-print print:hidden">
-                                <CardContent className="p-4 flex items-start gap-3">
-                                    <Lock className="size-5 text-rose-600 shrink-0 mt-0.5" />
-                                    <div className="text-xs sm:text-sm text-rose-900 dark:text-rose-200">
-                                        <p className="font-bold">আপনার অ্যাকাউন্ট সাময়িকভাবে লক আছে</p>
-                                        <p className="mt-0.5 opacity-90">
-                                            কাজ শুরু করতে হলে চলতি মাসের ১ মাসের কর্মপরিকল্পনা (Action Plan) পূরণ করে সাবমিট করুন। অ্যাডমিন অনুমোদন (Approve) দিলে অ্যাকাউন্ট আনলক হবে।
-                                        </p>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                            user?.action_plan_lock_effective ? (
+                                <Card className="border-rose-500/40 bg-rose-500/10 rounded-2xl no-print print:hidden">
+                                    <CardContent className="p-4 flex items-start gap-3">
+                                        <Lock className="size-5 text-rose-600 shrink-0 mt-0.5" />
+                                        <div className="text-xs sm:text-sm text-rose-900 dark:text-rose-200">
+                                            <p className="font-bold">আপনার অ্যাকাউন্ট সাময়িকভাবে লক আছে</p>
+                                            <p className="mt-0.5 opacity-90">
+                                                কাজ শুরু করতে হলে চলতি মাসের ১ মাসের কর্মপরিকল্পনা (Action Plan) পূরণ করে সাবমিট করুন। অ্যাডমিন অনুমোদন (Approve) দিলে অ্যাকাউন্ট আনলক হবে।
+                                            </p>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            ) : (
+                                <Card className="border-sky-500/40 bg-sky-500/10 rounded-2xl no-print print:hidden">
+                                    <CardContent className="p-4 flex items-start gap-3">
+                                        <Calendar className="size-5 text-sky-600 shrink-0 mt-0.5" />
+                                        <div className="text-xs sm:text-sm text-sky-900 dark:text-sky-200">
+                                            <p className="font-bold">০১/০১/২০২৭ থেকে কর্মপরিকল্পনা বাধ্যতামূলক হবে</p>
+                                            <p className="mt-0.5 opacity-90">
+                                                আগামী ১ জানুয়ারি ২০২৭ থেকে অনুমোদিত কর্মপরিকল্পনা ছাড়া অ্যাকাউন্ট লক থাকবে। এখন থেকেই জানুয়ারি ২০২৭-এর কর্মপরিকল্পনা প্রস্তুত ও জমা দিতে পারবেন।
+                                            </p>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            )
                         )}
 
                         {plan ? (

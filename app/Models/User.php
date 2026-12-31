@@ -149,6 +149,17 @@ class User extends Authenticatable implements PasskeyUser
             ->exists();
     }
 
+    public function isActionPlanLockEffective(): bool
+    {
+        if (! $this->requiresActionPlan()) {
+            return false;
+        }
+
+        $effectiveDate = (string) config('action_plan.lock_effective_date', '2027-01-01');
+
+        return now()->toDateString() >= $effectiveDate;
+    }
+
     public function currentActionPlanStatus(): ?string
     {
         if (! $this->requiresActionPlan()) {
@@ -222,6 +233,7 @@ class User extends Authenticatable implements PasskeyUser
             'has_signature' => $this->hasSignature(),
             'signature_url' => $this->signatureUrl(),
             'requires_action_plan' => $this->requiresActionPlan(),
+            'action_plan_lock_effective' => $this->isActionPlanLockEffective(),
             'current_action_plan_approved' => $this->hasApprovedActionPlanForMonth(),
             'current_action_plan_status' => $this->currentActionPlanStatus(),
             'role' => $this->role?->slug,
