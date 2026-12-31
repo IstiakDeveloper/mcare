@@ -349,6 +349,34 @@ class ActionPlanController extends Controller
         return back();
     }
 
+    public function destroy(Request $request, ActionPlan $actionPlan): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! $user->isAdmin()) {
+            abort(403);
+        }
+
+        if ($actionPlan->isApproved()) {
+            abort(403, 'অনুমোদিত কর্মপরিকল্পনা ডিলিট করা যাবে না।');
+        }
+
+        $year = $actionPlan->year;
+        $month = $actionPlan->month;
+        $actionPlan->delete();
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'অননুমোদিত কর্মপরিকল্পনা ডিলিট করা হয়েছে। কর্মচারীকে পুনরায় সাবমিট করতে হবে।',
+        ]);
+
+        return redirect()->route('action-plans.index', [
+            'year' => $year,
+            'month' => $month,
+        ]);
+    }
+
     /**
      * @return array<string, mixed>
      */

@@ -1,5 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, Printer, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Printer, Trash2, XCircle } from 'lucide-react';
 import React, { useState } from 'react';
 import ActionPlanSheet, { type ActionPlanData } from '@/components/action-plan-sheet';
 import { Button } from '@/components/ui/button';
@@ -43,6 +43,21 @@ export default function ActionPlanShow({ plan, isAdmin }: Props) {
                 onFinish: () => setBusy(false),
             },
         );
+    };
+
+    const handleDelete = () => {
+        if (plan.status === 'approved') return;
+        if (
+            !confirm(
+                `${plan.user.name}-এর এই অননুমোদিত কর্মপরিকল্পনা ডিলিট করতে চান? ডিলিট করলে কর্মচারীকে পুনরায় সাবমিট করতে হবে।`,
+            )
+        ) {
+            return;
+        }
+        setBusy(true);
+        router.delete(`/action-plans/${plan.id}`, {
+            onFinish: () => setBusy(false),
+        });
     };
 
     const handleSaveOutcome = (itemId: number, workOutcome: string) => {
@@ -100,6 +115,19 @@ export default function ActionPlanShow({ plan, isAdmin }: Props) {
                             >
                                 <XCircle className="size-3.5 mr-1.5" />
                                 Reject
+                            </Button>
+                        )}
+                        {isAdmin && plan.status !== 'approved' && (
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={busy}
+                                onClick={handleDelete}
+                                className="rounded-xl text-xs text-destructive border-destructive/40 hover:bg-destructive/10 cursor-pointer"
+                            >
+                                <Trash2 className="size-3.5 mr-1.5" />
+                                Delete
                             </Button>
                         )}
                         <Button

@@ -51,6 +51,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('action-plans/{actionPlan}/outcome', [ActionPlanController::class, 'submitOutcome'])->name('action-plans.outcome');
     Route::post('action-plans/{actionPlan}/approve', [ActionPlanController::class, 'approve'])->name('action-plans.approve');
     Route::post('action-plans/{actionPlan}/reject', [ActionPlanController::class, 'reject'])->name('action-plans.reject');
+    Route::delete('action-plans/{actionPlan}', [ActionPlanController::class, 'destroy'])->name('action-plans.destroy');
 
     Route::middleware([EnsureActionPlanApproved::class])->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');

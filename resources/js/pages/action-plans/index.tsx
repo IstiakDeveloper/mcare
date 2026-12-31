@@ -12,6 +12,7 @@ import {
     Save,
     Search,
     Send,
+    Trash2,
     XCircle,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -202,6 +203,22 @@ export default function ActionPlansIndex({
                 onFinish: () => setActionBusy(false),
             },
         );
+    };
+
+    const handleDeletePlan = (targetPlan: PlanSummary) => {
+        if (targetPlan.status === 'approved') return;
+        if (
+            !confirm(
+                `${targetPlan.user.name}-এর এই অননুমোদিত কর্মপরিকল্পনা ডিলিট করতে চান? ডিলিট করলে কর্মচারীকে পুনরায় সাবমিট করতে হবে।`,
+            )
+        ) {
+            return;
+        }
+        setActionBusy(true);
+        router.delete(`/action-plans/${targetPlan.id}`, {
+            preserveScroll: true,
+            onFinish: () => setActionBusy(false),
+        });
     };
 
     const handleItemChange = (index: number, field: keyof ActionPlanItemData, value: string) => {
@@ -507,6 +524,19 @@ export default function ActionPlansIndex({
                                                         >
                                                             <XCircle className="size-3.5 mr-1" />
                                                             Reject
+                                                        </Button>
+                                                    )}
+                                                    {p.status !== 'approved' && (
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            disabled={actionBusy}
+                                                            onClick={() => handleDeletePlan(p)}
+                                                            className="h-8 rounded-xl text-xs text-destructive border-destructive/40 hover:bg-destructive/10 cursor-pointer"
+                                                        >
+                                                            <Trash2 className="size-3.5 mr-1" />
+                                                            Delete
                                                         </Button>
                                                     )}
                                                 </div>

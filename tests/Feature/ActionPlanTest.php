@@ -239,3 +239,70 @@ test('admin with signature can reject and approve action plan and unlock employe
     expect($day1->fresh()->work_outcome)->toBe('Completed 12 household visits')
         ->and($day2->fresh()->work_outcome)->toBeNull();
 });
+
+test('admin can delete unapproved action plan so employee must submit again, but cannot delete approved plan', function () {
+    seedCatalog();
+    $adminRole = Role::query()->where('slug', 'admin')->first();
+    $admin = User::factory()->create([
+        'role_id' => $adminRole->id,
+        'email_verified_at' => now(),
+        'signature_path' => 'signatures/admin.png',
+    ]);
+
+    $employee = officer(['signature_path' => 'signatures/emp.png']);
+
+    $unapprovedPlan = ActionPlan::query()->create([
+        'user_id' => $employee->id,
+        'branch_id' => $employee->branch_id,
+        'year' => 2027,
+        'month' => 1,
+        'status' => ActionPlan::STATUS_SUBMITTED,
+        'submitted_at' => now(),
+    ]);
+    $unapprovedPlan->ensureAllMonthDatesExist();
+
+    // Non-admin cannot delete
+    $this->actingAs($employee)
+        ->delete(route('action-plans.destroy', $unapprovedPlan))
+        ->assertForbidden();
+
+    // Admin deletes unapproved plan
+    $this->actingAs($admin)
+        ->delete(route('action-plans.destroy', $unapprovedPlan))
+        ->assertRedirect(route('action-plans.index', ['year' => 2027, 'month' => 1]));
+
+    expect(ActionPlan::query()->find($unapprovedPlan->id))->toBeNull();
+
+    // Employee can submit a fresh plan again
+    $this->actingAs($employee)
+        ->post(route('action-plans.store'), [
+            'year' => 2027,
+            'month' => 1,
+            'action' => 'submit',
+            'items' => [
+                [
+                    'plan_date' => '2027-01-01',
+                    'start_time' => '09:00',
+                    'end_time' => '17:00',
+                    'purpose' => 'Fresh Plan',
+                    'visit_location' => 'Naogaon',
+                ],
+            ],
+        ])
+        ->assertRedirect();
+
+    $newPlan = ActionPlan::query()->where('user_id', $employee->id)->where('year', 2027)->where('month', 1)->first();
+    expect($newPlan)->not->toBeNull()
+        ->and($newPlan->status)->toBe(ActionPlan::STATUS_SUBMITTED);
+
+    // Approve it, then verify Admin cannot delete approved plan
+    $this->actingAs($admin)
+        ->post(route('action-plans.approve', $newPlan))
+        ->assertRedirect();
+
+    $this->actingAs($admin)
+        ->delete(route('action-plans.destroy', $newPlan))
+        ->assertForbidden();
+
+    expect(ActionPlan::query()->find($newPlan->id))->not->toBeNull();
+});

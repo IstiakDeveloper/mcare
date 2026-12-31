@@ -62,16 +62,11 @@ type Props = {
 
 function MousumiEmblem() {
     return (
-        <div className="flex flex-col items-center justify-center border border-slate-800 rounded-md px-2 py-1.5 w-16 h-16 bg-white shrink-0">
-            <svg viewBox="0 0 64 64" className="w-9 h-9 text-slate-900" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <ellipse cx="32" cy="27" rx="18" ry="18" />
-                <path d="M32 13 C25 22, 25 32, 32 41 C39 32, 39 22, 32 13 Z" fill="currentColor" opacity="0.15" />
-                <path d="M32 14 C27 22, 27 32, 32 40 C37 32, 37 22, 32 14 Z" />
-                <path d="M22 24 C20 30, 23 37, 29 40" />
-                <path d="M42 24 C44 30, 41 37, 35 40" />
-            </svg>
-            <span className="text-[10px] font-bold leading-none text-slate-900 mt-0.5">মৌসুমী</span>
-        </div>
+        <img
+            src="/logo.png"
+            alt="মৌসুমী"
+            className="w-16 h-16 object-contain shrink-0"
+        />
     );
 }
 
