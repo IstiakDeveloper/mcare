@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ActionPlan;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +42,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user()?->toSharedArray(),
             ],
+            'pendingActionPlansCount' => fn () => $request->user()?->isAdmin()
+                ? ActionPlan::query()->where('status', ActionPlan::STATUS_SUBMITTED)->count()
+                : 0,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

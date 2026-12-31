@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -45,6 +46,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
     'designation',
     'email',
     'phone',
+    'signature_path',
     'password',
     'role_id',
     'branch_id',
@@ -99,6 +101,64 @@ class User extends Authenticatable implements PasskeyUser
     public function healthCamps(): HasMany
     {
         return $this->hasMany(HealthCamp::class, 'entered_by');
+    }
+
+    /**
+     * @return HasMany<ActionPlan, $this>
+     */
+    public function actionPlans(): HasMany
+    {
+        return $this->hasMany(ActionPlan::class);
+    }
+
+    public function hasSignature(): bool
+    {
+        return filled($this->signature_path);
+    }
+
+    public function signatureUrl(): ?string
+    {
+        if (! $this->signature_path) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->signature_path);
+    }
+
+    /**
+     * Field/branch employees (non-admin, non-hospital) require an approved monthly action plan.
+     */
+    public function requiresActionPlan(): bool
+    {
+        return ! $this->isAdmin() && ! $this->isHospital();
+    }
+
+    public function hasApprovedActionPlanForMonth(?int $year = null, ?int $month = null): bool
+    {
+        if (! $this->requiresActionPlan()) {
+            return true;
+        }
+
+        $targetYear = $year ?? now()->year;
+        $targetMonth = $month ?? now()->month;
+
+        return $this->actionPlans()
+            ->where('year', $targetYear)
+            ->where('month', $targetMonth)
+            ->where('status', ActionPlan::STATUS_APPROVED)
+            ->exists();
+    }
+
+    public function currentActionPlanStatus(): ?string
+    {
+        if (! $this->requiresActionPlan()) {
+            return null;
+        }
+
+        return $this->actionPlans()
+            ->where('year', now()->year)
+            ->where('month', now()->month)
+            ->value('status') ?? 'missing';
     }
 
     public function isAdmin(): bool
@@ -159,6 +219,11 @@ class User extends Authenticatable implements PasskeyUser
             'employee_code' => $this->employee_code,
             'designation' => $this->designation,
             'phone' => $this->phone,
+            'has_signature' => $this->hasSignature(),
+            'signature_url' => $this->signatureUrl(),
+            'requires_action_plan' => $this->requiresActionPlan(),
+            'current_action_plan_approved' => $this->hasApprovedActionPlanForMonth(),
+            'current_action_plan_status' => $this->currentActionPlanStatus(),
             'role' => $this->role?->slug,
             'role_name' => $this->role?->name,
             'can_view_analytics' => $this->canViewAnalytics(),

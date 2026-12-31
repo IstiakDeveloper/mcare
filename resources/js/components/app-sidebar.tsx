@@ -6,6 +6,7 @@ import {
     ClipboardList,
     Coins,
     CreditCard,
+    FileCheck2,
     FileText,
     HeartPulse,
     Home,
@@ -44,7 +45,10 @@ import { dashboard } from '@/routes';
 import type { Auth, NavItem } from '@/types';
 
 export function AppSidebar() {
-    const { auth } = usePage<{ auth: Auth }>().props;
+    const { auth, pendingActionPlansCount = 0 } = usePage<{
+        auth: Auth;
+        pendingActionPlansCount?: number;
+    }>().props;
     const user = auth?.user;
     const { setOpenMobile } = useSidebar();
     const [isSyncing, setIsSyncing] = useState(false);
@@ -97,6 +101,13 @@ export function AppSidebar() {
 
     // 1. ADMIN EXCLUSIVE NAVIGATION
     const adminMainItems: NavItem[] = [
+        {
+            title: 'Action Plans (কর্মপরিকল্পনা)',
+            href: '/action-plans',
+            icon: FileCheck2,
+            badge: pendingActionPlansCount > 0 ? String(pendingActionPlansCount) : undefined,
+            badgeVariant: pendingActionPlansCount > 0 ? 'destructive' : undefined,
+        },
         {
             title: 'Monitoring Dashboard',
             href: dashboard(),
@@ -201,7 +212,30 @@ export function AppSidebar() {
     ];
 
     // 2. FIELD WORKER / MANAGER OPERATIONS NAVIGATION
+    const workerActionPlanBadge = !user?.requires_action_plan
+        ? undefined
+        : user?.current_action_plan_approved
+          ? 'Approved'
+          : user?.current_action_plan_status === 'submitted'
+            ? 'Pending'
+            : 'Locked';
+
+    const workerActionPlanBadgeVariant = !user?.requires_action_plan
+        ? undefined
+        : user?.current_action_plan_approved
+          ? 'success'
+          : user?.current_action_plan_status === 'submitted'
+            ? 'secondary'
+            : 'destructive';
+
     const workerOperationsItems: NavItem[] = [
+        {
+            title: 'Action Plan (কর্মপরিকল্পনা)',
+            href: '/action-plans',
+            icon: FileCheck2,
+            badge: workerActionPlanBadge,
+            badgeVariant: workerActionPlanBadgeVariant,
+        },
         {
             title: "Today's Tasks",
             href: dashboard(),

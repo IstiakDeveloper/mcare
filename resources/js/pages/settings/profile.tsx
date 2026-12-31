@@ -22,6 +22,7 @@ import type { Props as ManageTwoFactorProps } from '@/components/manage-two-fact
 import ManageTwoFactor from '@/components/manage-two-factor';
 import PasswordInput from '@/components/password-input';
 import { PwaInstallCard } from '@/components/pwa-install-card';
+import SignatureUploader from '@/components/signature-uploader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -65,8 +66,10 @@ export default function Profile({
             if (['password', 'profile', 'appearance', 'security'].includes(hash)) {
                 setActiveTab(hash as 'password' | 'profile' | 'appearance' | 'security');
             }
+        } else if (!user?.has_signature) {
+            setActiveTab('profile');
         }
-    }, []);
+    }, [user?.has_signature]);
 
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
@@ -285,7 +288,9 @@ export default function Profile({
 
                 {/* TAB 2: PROFILE DETAILS */}
                 {activeTab === 'profile' && (
-                    <Card className="rounded-3xl border-border/80 shadow-xs animate-in fade-in duration-200">
+                    <div className="space-y-5 animate-in fade-in duration-200">
+                        <SignatureUploader />
+                        <Card className="rounded-3xl border-border/80 shadow-xs">
                         <CardHeader className="pb-4">
                             <CardTitle className="text-base sm:text-lg font-bold flex items-center gap-2 text-foreground">
                                 <UserIcon className="size-5 text-primary" />
@@ -387,6 +392,7 @@ export default function Profile({
                             </Form>
                         </CardContent>
                     </Card>
+                    </div>
                 )}
 
                 {/* TAB 3: THEME / APPEARANCE */}

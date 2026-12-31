@@ -10,6 +10,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('settings/profile/signature', [ProfileController::class, 'updateSignature'])->name('profile.signature.update');
+    Route::delete('settings/profile/signature', [ProfileController::class, 'destroySignature'])->name('profile.signature.destroy');
     Route::redirect('settings/appearance', '/settings/profile#appearance')->name('appearance.edit');
 });
 

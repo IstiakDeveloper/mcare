@@ -11,6 +11,11 @@ export type User = {
     employee_code?: string | null;
     designation?: string | null;
     phone?: string | null;
+    has_signature?: boolean;
+    signature_url?: string | null;
+    requires_action_plan?: boolean;
+    current_action_plan_approved?: boolean;
+    current_action_plan_status?: string | null;
     role?: string | null;
     role_name?: string | null;
     can_view_analytics?: boolean;

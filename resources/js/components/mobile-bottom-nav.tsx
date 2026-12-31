@@ -6,6 +6,7 @@ import {
     ChevronRight,
     ClipboardList,
     CreditCard,
+    FileCheck2,
     FileText,
     HeartPulse,
     Home,
@@ -47,6 +48,7 @@ export function MobileBottomNav() {
     );
     const { resolvedAppearance, updateAppearance } = useAppearance();
 
+    const isActionPlans = url.startsWith('/action-plans');
     const isDashboard = url === '/dashboard' || url === '/';
     const isUsers = url.startsWith('/admin/users');
     const isReports = url.startsWith('/reports');
@@ -95,7 +97,26 @@ export function MobileBottomNav() {
                 <div className="mx-auto flex h-16 max-w-md items-center justify-around px-2">
                     {isAdmin ? (
                         <>
-                            {/* Admin Tab 1: Dashboard */}
+                            {/* Admin Tab 1: Action Plans */}
+                            <Link
+                                href="/action-plans"
+                                className={`flex flex-1 flex-col items-center justify-center py-1 transition-colors ${
+                                    isActionPlans
+                                        ? 'text-primary font-bold'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                            >
+                                <div
+                                    className={`flex size-8 items-center justify-center rounded-full transition-all ${
+                                        isActionPlans ? 'bg-primary/15 text-primary scale-110' : ''
+                                    }`}
+                                >
+                                    <FileCheck2 className="size-5" />
+                                </div>
+                                <span className="text-[10px] tracking-tight font-medium">Action Plan</span>
+                            </Link>
+
+                            {/* Admin Tab 2: Dashboard */}
                             <Link
                                 href={dashboard()}
                                 className={`flex flex-1 flex-col items-center justify-center py-1 transition-colors ${
@@ -185,7 +206,28 @@ export function MobileBottomNav() {
                         </>
                     ) : (
                         <>
-                            {/* Worker Tab 1: Today */}
+                            {/* Worker Tab 1: Action Plan */}
+                            <Link
+                                href="/action-plans"
+                                className={`flex flex-1 flex-col items-center justify-center py-1 transition-colors ${
+                                    isActionPlans
+                                        ? 'text-primary font-bold'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                            >
+                                <div
+                                    className={`flex size-8 items-center justify-center rounded-full transition-all ${
+                                        isActionPlans
+                                            ? 'bg-primary/15 text-primary scale-110'
+                                            : ''
+                                    }`}
+                                >
+                                    <FileCheck2 className="size-5" />
+                                </div>
+                                <span className="text-[10px] tracking-tight font-medium">Action Plan</span>
+                            </Link>
+
+                            {/* Worker Tab 2: Today */}
                             <Link
                                 href={dashboard()}
                                 className={`flex flex-1 flex-col items-center justify-center py-1 transition-colors ${
