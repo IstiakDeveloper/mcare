@@ -60,6 +60,11 @@ type Props = {
     savingOutcomeId?: number | null;
 };
 
+function isHolidayOrLeave(purpose: string | null | undefined): boolean {
+    if (! purpose) return false;
+    return /ছুটি|holiday|leave/i.test(purpose);
+}
+
 function MousumiEmblem() {
     return (
         <img
@@ -95,12 +100,19 @@ export default function ActionPlanSheet({
         return init;
     });
 
+    const handleMarkLeave = (idx: number) => {
+        onItemChange?.(idx, 'start_time', '');
+        onItemChange?.(idx, 'end_time', '');
+        onItemChange?.(idx, 'visit_location', '');
+        onItemChange?.(idx, 'purpose', 'ছুটি (Leave)');
+    };
+
     return (
-        <div className="bg-white text-slate-950 rounded-xl border border-slate-300 shadow-sm p-4 sm:p-6 print:border-0 print:shadow-none print:p-0 print:rounded-none">
+        <div className="bg-white text-slate-950 rounded-xl border border-slate-300 shadow-sm p-3 sm:p-6 print:border-0 print:shadow-none print:p-0 print:rounded-none">
             {/* Header matching attached Mousumi format */}
-            <div className="flex items-start justify-between gap-4 mb-3">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-2 sm:gap-4 mb-3 print:flex-row print:items-start print:gap-4">
                 <MousumiEmblem />
-                <div className="flex-1 text-center leading-snug pr-16 print:pr-16">
+                <div className="flex-1 text-center leading-snug sm:pr-16 print:pr-16">
                     <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-950">মৌসুমী</h2>
                     <p className="text-xs sm:text-sm font-semibold text-slate-800">উকিলপাড়া, নওগাঁ</p>
                     <p className="text-xs sm:text-sm font-semibold text-slate-800">প্রতিরোধমূলক স্বাস্থ্যকার্যক্রম</p>
@@ -111,7 +123,7 @@ export default function ActionPlanSheet({
             </div>
 
             {/* Metadata row */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-slate-900 mb-2 px-0.5">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-1 sm:gap-2 text-xs sm:text-sm font-semibold text-slate-900 mb-3 px-0.5 print:flex-row print:mb-2">
                 <div>প্রণয়নে : {plan.user.name}</div>
                 <div>পদবি : {plan.user.designation || 'কমিউনিটি হেলথ অফিসার'}</div>
                 <div>
@@ -119,8 +131,182 @@ export default function ActionPlanSheet({
                 </div>
             </div>
 
-            {/* Main Table */}
-            <div className="overflow-x-auto print:overflow-visible">
+            {/* Mobile Card View (hidden on md+ and print) */}
+            <div className="space-y-3 md:hidden print:hidden">
+                {items.map((item, idx) => {
+                    const itemId = item.id;
+                    const draftOutcome =
+                        itemId !== undefined ? (outcomeDrafts[itemId] ?? item.work_outcome ?? '') : '';
+
+                    const isLeaveRow = isHolidayOrLeave(item.purpose);
+
+                    return (
+                        <div
+                            key={item.plan_date}
+                            className={`rounded-xl border p-3 space-y-2.5 ${
+                                isLeaveRow
+                                    ? 'border-rose-300 bg-rose-50/70'
+                                    : 'border-slate-300 bg-slate-50/60'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-xs font-bold text-slate-950">
+                                        {formatBanglaDate(item.plan_date)}
+                                    </span>
+                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800">
+                                        {getBanglaWeekday(item.plan_date)}
+                                    </span>
+                                </div>
+                                {editablePlan && (
+                                    <div className="flex items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleMarkLeave(idx)}
+                                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 hover:text-rose-900 px-2 py-1 rounded-lg border border-rose-300 bg-white cursor-pointer"
+                                        >
+                                            ছুটি
+                                        </button>
+                                        {idx > 0 && onCopyPrevious && (
+                                            <button
+                                                type="button"
+                                                onClick={() => onCopyPrevious(idx)}
+                                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-950 px-2 py-1 rounded-lg border border-slate-300 bg-white cursor-pointer"
+                                            >
+                                                <Copy className="size-3" />
+                                                কপি
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2">
+                                <div className="space-y-1">
+                                    <label className="block text-[11px] font-semibold text-slate-600">
+                                        সময় (শুরু)
+                                    </label>
+                                    {editablePlan ? (
+                                        <Input
+                                            type="text"
+                                            value={item.start_time ?? ''}
+                                            onChange={(e) => onItemChange?.(idx, 'start_time', e.target.value)}
+                                            placeholder="৯:০০"
+                                            className="h-9 text-xs px-2.5 border-slate-300 bg-white text-slate-950"
+                                        />
+                                    ) : (
+                                        <p className="text-xs font-medium text-slate-900 min-h-5">
+                                            {item.start_time || '—'}
+                                        </p>
+                                    )}
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="block text-[11px] font-semibold text-slate-600">
+                                        সময় (শেষ)
+                                    </label>
+                                    {editablePlan ? (
+                                        <Input
+                                            type="text"
+                                            value={item.end_time ?? ''}
+                                            onChange={(e) => onItemChange?.(idx, 'end_time', e.target.value)}
+                                            placeholder="৫:০০"
+                                            className="h-9 text-xs px-2.5 border-slate-300 bg-white text-slate-950"
+                                        />
+                                    ) : (
+                                        <p className="text-xs font-medium text-slate-900 min-h-5">
+                                            {item.end_time || '—'}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="space-y-1">
+                                <label className="block text-[11px] font-semibold text-slate-600">
+                                    উদ্দেশ্য
+                                </label>
+                                {editablePlan ? (
+                                    <Input
+                                        type="text"
+                                        value={item.purpose ?? ''}
+                                        onChange={(e) => onItemChange?.(idx, 'purpose', e.target.value)}
+                                        placeholder="উদ্দেশ্য লিখুন"
+                                        className="h-9 text-xs px-2.5 border-slate-300 bg-white text-slate-950"
+                                    />
+                                ) : (
+                                    <p className="text-xs text-slate-900 whitespace-pre-wrap">
+                                        {item.purpose || '—'}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-1">
+                                <label className="block text-[11px] font-semibold text-slate-600">
+                                    পরিদর্শনের স্থান
+                                </label>
+                                {editablePlan ? (
+                                    <Input
+                                        type="text"
+                                        value={item.visit_location ?? ''}
+                                        onChange={(e) => onItemChange?.(idx, 'visit_location', e.target.value)}
+                                        placeholder="পরিদর্শনের স্থান"
+                                        className="h-9 text-xs px-2.5 border-slate-300 bg-white text-slate-950"
+                                    />
+                                ) : (
+                                    <p className="text-xs text-slate-900 whitespace-pre-wrap">
+                                        {item.visit_location || '—'}
+                                    </p>
+                                )}
+                            </div>
+
+                            {(editableOutcome || item.work_outcome) && (
+                                <div className="space-y-1 pt-1 border-t border-slate-200">
+                                    <label className="block text-[11px] font-semibold text-slate-600">
+                                        কাজের ফলাফল
+                                    </label>
+                                    {editableOutcome && itemId !== undefined ? (
+                                        <div className="flex items-center gap-1.5">
+                                            <Input
+                                                type="text"
+                                                value={draftOutcome}
+                                                onChange={(e) =>
+                                                    setOutcomeDrafts((prev) => ({
+                                                        ...prev,
+                                                        [itemId]: e.target.value,
+                                                    }))
+                                                }
+                                                placeholder="আজকের কাজের ফলাফল..."
+                                                className="h-9 text-xs px-2.5 border-slate-300 bg-white text-slate-950"
+                                            />
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                disabled={savingOutcomeId === itemId}
+                                                onClick={() => onSaveOutcome?.(itemId, draftOutcome)}
+                                                className="h-9 px-3 text-xs bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 cursor-pointer"
+                                            >
+                                                {savingOutcomeId === itemId ? (
+                                                    '...'
+                                                ) : item.work_outcome === draftOutcome && draftOutcome !== '' ? (
+                                                    <Check className="size-4" />
+                                                ) : (
+                                                    <Save className="size-4" />
+                                                )}
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <p className="text-xs text-slate-900 whitespace-pre-wrap">
+                                            {item.work_outcome ?? ''}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+
+            {/* Desktop & Print Table View */}
+            <div className="hidden md:block print:block overflow-x-auto print:overflow-visible">
                 <table className="w-full border-collapse border border-slate-900 text-[11px] sm:text-xs">
                     <thead>
                         <tr className="bg-slate-50 print:bg-white">
@@ -175,8 +361,17 @@ export default function ActionPlanSheet({
                             const itemId = item.id;
                             const draftOutcome = itemId !== undefined ? (outcomeDrafts[itemId] ?? item.work_outcome ?? '') : '';
 
+                            const isLeaveRow = isHolidayOrLeave(item.purpose);
+
                             return (
-                                <tr key={item.plan_date} className="align-middle hover:bg-slate-50/70 print:hover:bg-white">
+                                <tr
+                                    key={item.plan_date}
+                                    className={`align-middle print:hover:bg-white ${
+                                        isLeaveRow
+                                            ? 'bg-rose-50/70 hover:bg-rose-50 print:bg-white'
+                                            : 'hover:bg-slate-50/70'
+                                    }`}
+                                >
                                     <td className="border border-slate-900 px-2 py-1.5 text-center font-medium whitespace-nowrap">
                                         {formatBanglaDate(item.plan_date)}
                                     </td>
@@ -219,6 +414,14 @@ export default function ActionPlanSheet({
                                                     placeholder="উদ্দেশ্য লিখুন"
                                                     className="h-7 text-xs px-2 border-slate-300 bg-white text-slate-950"
                                                 />
+                                                <button
+                                                    type="button"
+                                                    title="ছুটি (Leave) হিসেবে চিহ্নিত করুন"
+                                                    onClick={() => handleMarkLeave(idx)}
+                                                    className="px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 border border-rose-300 rounded bg-white hover:bg-rose-50 shrink-0 no-print cursor-pointer"
+                                                >
+                                                    ছুটি
+                                                </button>
                                                 {idx > 0 && onCopyPrevious && (
                                                     <button
                                                         type="button"

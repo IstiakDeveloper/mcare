@@ -136,12 +136,29 @@ class ActionPlan extends Model
         $rows = [];
         $now = now();
 
+        $weeklyHolidays = (array) config('action_plan.weekly_holidays', [5]);
+        $fixedHolidays = (array) config('action_plan.fixed_holidays', []);
+        $specificHolidays = (array) config('action_plan.specific_holidays', []);
+
         for ($day = 1; $day <= $daysInMonth; $day++) {
-            $dateString = Carbon::create($this->year, $this->month, $day)->toDateString();
+            $date = Carbon::create($this->year, $this->month, $day);
+            $dateString = $date->toDateString();
             if (! $existingDates->has($dateString)) {
+                $monthDay = $date->format('m-d');
+                $defaultPurpose = null;
+
+                if (isset($specificHolidays[$dateString])) {
+                    $defaultPurpose = $specificHolidays[$dateString];
+                } elseif (isset($fixedHolidays[$monthDay])) {
+                    $defaultPurpose = $fixedHolidays[$monthDay];
+                } elseif (in_array($date->dayOfWeek, $weeklyHolidays, true)) {
+                    $defaultPurpose = 'সাপ্তাহিক ছুটি (Holiday)';
+                }
+
                 $rows[] = [
                     'action_plan_id' => $this->id,
                     'plan_date' => $dateString,
+                    'purpose' => $defaultPurpose,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];

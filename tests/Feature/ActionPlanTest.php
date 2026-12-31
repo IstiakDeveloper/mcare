@@ -96,6 +96,10 @@ test('employee account is locked from 2027-01-01 until current month action plan
     expect($plan)->not->toBeNull()
         ->and($plan->items()->count())->toBe(now()->daysInMonth);
 
+    // Verify Friday (2027-01-01) auto-populates weekly holiday
+    $jan1 = $plan->items()->whereDate('plan_date', '2027-01-01')->first();
+    expect($jan1?->purpose)->toBe('সাপ্তাহিক ছুটি (Holiday)');
+
     // Submit the action plan
     $firstDate = now()->startOfMonth()->toDateString();
     $this->actingAs($employee)
